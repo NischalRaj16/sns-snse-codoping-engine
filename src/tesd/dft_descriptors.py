@@ -1,6 +1,8 @@
 """DFT band-structure descriptors from the upstream KRICT SnSe dopant table.
 
-The repository root holds KRICT-DATA's `1_predicting_new_compositions/Results_Summary_Final.xlsx`:
+KRICT-DATA's `1_predicting_new_compositions/Results_Summary_Final.xlsx` (from the
+thermoelectric-discovery-engine repository, not copied here; put it at
+data/raw/krict/Results_Summary_Final.xlsx or point TESD_KRICT_TABLE at it) holds
 one DFT supercell per dopant (one substituent in 32 SnSe formula units, 3.125 %), with band
 gap, the energies and effective masses of the three highest valence-band and lowest
 conduction-band valleys, and a deep-level flag. Config 1 = dopant on the Sn site, 2 = on Se.
@@ -19,6 +21,7 @@ group then refuse to load (tesd.predictor.Predictor).
 """
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Optional
@@ -28,7 +31,8 @@ import pandas as pd
 
 from .composition import SiteComposition
 
-TABLE = Path(__file__).resolve().parents[3] / "1_predicting_new_compositions" / "Results_Summary_Final.xlsx"
+TABLE = Path(os.environ.get("TESD_KRICT_TABLE") or
+             Path(__file__).resolve().parents[2] / "data" / "raw" / "krict" / "Results_Summary_Final.xlsx")
 SUPERCELL_FRACTION = 1.0 / 32.0
 COLUMNS = ["Band gap", "VBM1_E", "VBM1_M", "VBM2_E", "VBM2_M", "CBM1_E", "CBM1_M", "CBM2_E", "Deep Level"]
 # Sn-vacancy supercell (upstream feature2.py `sn_vac`): gap, VBM1_E, VBM1_M, CBM1_E, CBM1_M,

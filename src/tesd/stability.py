@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
 CACHE = Path(__file__).resolve().parents[2] / "config" / "mp_cache_systems.json"
-KEY_FILE = Path(__file__).resolve().parents[3] / ".mp_api_key"
+KEY_FILE = Path(__file__).resolve().parents[2] / ".mp_api_key"
 URL = "https://api.materialsproject.org/materials/summary/"
 FIELDS = "material_id,formula_pretty,energy_above_hull,is_stable,elements"
 

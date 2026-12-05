@@ -1,5 +1,8 @@
 # SnS / SnSe co-doping discovery engine
 
+_Moved here with its history from the `thermoelectric_sns_snse_discovery/` folder of
+[thermoelectric-discovery-engine](https://github.com/NischalRaj16/thermoelectric-discovery-engine) on 2026-12-05._
+
 Predicts electrical conductivity σ, Seebeck coefficient S and thermal conductivity κ for
 dual- and triple-co-doped Pnma SnS and SnSe between 300 and 600 K, derives PF = S²σ and
 zT = S²σT/κ, ranks candidate compositions, and runs inverse design down to precursor masses.
@@ -81,7 +84,7 @@ same leg. The zT prediction error, not the device model, is the main uncertainty
   `.mp_api_key` file at the repository root (gitignored); answers are cached in
   `config/mp_cache_systems.json`. Without a key every field is empty and `mp_status` says why.
 - **Feature groups.** `config/feature_groups.json` switches the optional `vacancy` (v_Sn) and
-  `dft` (KRICT band descriptors, read in place from `1_predicting_new_compositions/`) feature
+  `dft` (KRICT band descriptors, from `data/raw/krict/Results_Summary_Final.xlsx`, not included) feature
   groups for training. Both are off: in cross-validation (`ml_pipeline/run_feature_ablation.py`)
   v_Sn changed zT MAE from 0.156 to 0.154 and DFT made it worse (0.164), and both made the
   Seebeck error worse. Models trained with a group record it and refuse to load without it.
@@ -104,18 +107,42 @@ src/07_device_efficiency.py  1D single-leg generator efficiency for the top cand
 src/app_cli.py               predict | calc-x | calc-y | precursors | screen | inverse | (menu)
 src/tesd/                    the library the scripts call
 ml_pipeline/                 split, evaluation, error analysis, final test, figures
-models/ml_transfer, models/dl_transfer_pinn, outputs/   (generated, not in git)
+models/ml_transfer, models/dl_transfer_pinn   trained v3 models (committed, so the CLI works after a clone)
+outputs/               run outputs (generated, not in git)
 ```
 
-## Run
+## Quick start (use the trained models)
+
+The trained v3 models are in `models/`, so prediction, screening and inverse design work right
+after a clone; no data is needed for that. They were saved with the library versions noted in
+`requirements.txt` (Python 3.13, scikit-learn 1.9, XGBoost 3.4, CatBoost 1.2, PyTorch 2.15);
+much older versions may fail to load them.
 
 ```bash
-cd thermoelectric_sns_snse_discovery
+git clone https://github.com/NischalRaj16/sns-snse-codoping-engine
+cd sns-snse-codoping-engine
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest -q tests
+python src/app_cli.py                                  # interactive menu
+python src/app_cli.py predict "Sn0.97Na0.03Se0.9S0.1" --plot out.png
+```
+
+## Run (retrain from data)
+
+Retraining needs the raw data under `data/raw/` (not in git, see docs/DATA_SOURCES.md). To keep
+the v3 split, also copy the frozen split files (`data/processed/target_train.csv`,
+`source_train.csv`, `target_test_FROZEN.csv`) instead of rerunning `run_prep.py`: the v3 test has
+been used once and `ml_pipeline/.guard_state.json` refuses a second evaluation.
+
+
+```bash
+cd sns-snse-codoping-engine
 pip install -r requirements.txt
 # put sysTEm_dataset.xlsx (and estm_clean_4830.csv if you have it) under data/raw/ as above
 python src/01_data_pipeline.py
 python src/02_physics_features.py
-python ml_pipeline/run_prep.py          # freezes the grouped test split, once
+python ml_pipeline/run_prep.py          # only for a NEW split; skip it if you copied the v3 split
 python src/03_ml_transfer.py
 python src/04_dl_pinn_transfer.py
 python ml_pipeline/run_eval.py          # cross-validation comparison and figures

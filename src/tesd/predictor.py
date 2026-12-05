@@ -58,7 +58,7 @@ class Predictor:
             used |= set(getattr(self.nn, "features", []) or [])
         if used & set(DFT_FEATURES) and load_table() is None:
             raise FileNotFoundError("these models use the KRICT DFT descriptors, but "
-                                    "1_predicting_new_compositions/Results_Summary_Final.xlsx is missing")
+                                    "the KRICT table is missing (data/raw/krict/Results_Summary_Final.xlsx or TESD_KRICT_TABLE)")
         # every loaded model must agree on provenance
         flags = {"run_meta": self.synthetic,
                  "ensemble": bool(self.ml.meta.get("trained_on_synthetic", True))}

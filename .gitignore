@@ -3,11 +3,12 @@ data/raw/**
 !data/raw/**/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
-# trained artefacts and run outputs are regenerated
-models/**/*.joblib
-models/**/*.pt
+# trained v3 models are committed so the CLI runs after a clone; run outputs are regenerated
 outputs/*
 !outputs/.gitkeep
 __pycache__/
 .pytest_cache/
 ml_pipeline/__pycache__/
+
+# Materials Project credential - never commit
+.mp_api_key

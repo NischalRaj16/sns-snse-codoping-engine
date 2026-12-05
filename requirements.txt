@@ -1,4 +1,4 @@
-# SnS/SnSe co-doping discovery engine (thermoelectric_sns_snse_discovery/)
+# SnS/SnSe co-doping discovery engine 
 # Python 3.10+. Validated in this build with the versions in comments.
 numpy>=1.24          # 2.5.3
 pandas>=2.0          # 3.0.5

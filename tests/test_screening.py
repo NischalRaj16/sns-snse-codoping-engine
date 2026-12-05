@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from tesd.composition import validate_candidate
+from tesd.dft_descriptors import DFT_FEATURES
 from tesd.features import featurise_frame
 from tesd.inverse import Family, inverse_design
 from tesd.screening import (
@@ -23,7 +24,8 @@ def test_features_for_candidates():
     fr = candidates_frame(generate_candidates()[:5], temps=[300, 600])
     X = featurise_frame(fr)
     assert len(X) == 10 and X["is_target"].eq(1).all()
-    assert X.notna().all().all()
+    # the optional KRICT DFT columns are NaN when that table is absent; nothing else may be
+    assert X.drop(columns=DFT_FEATURES).notna().all().all()
 
 
 def _fake_predict(fr):
